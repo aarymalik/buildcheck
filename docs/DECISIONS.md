@@ -44,3 +44,16 @@ wrong for 5 rounds. Three things caused it:
 - a mobile-only rule (`.np b{font-size:17px}` inside `@media (max-width:480px)`) was
   applied at every width;
 - rechecks only confirmed earlier fixes instead of comparing again.
+
+## 2026-12-10 — /compare works with any builder
+
+**Decision:** `/compare` no longer assumes GoHighLevel. It accepts any builder name (or "code"
+for a hand-coded page) and detects the builder if none is given. Selectors come from the
+builder's own stable hooks found in the DOM (IDs, data attributes, structural classes), checked
+for stability on reload. If an element has no stable hook, the fix is an editor step that sets
+an ID in the builder's own ID/attribute field; invented classes are still not used. GHL patterns
+stay as the confirmed example; other builders' patterns and paste locations are marked "(check)"
+until confirmed on a real page. Breakpoints come from the mockup, checked against the builder's.
+
+**Why:** The user wants the workflow to work on any page in any builder. The earlier rules were
+written around GHL element IDs and five builders.

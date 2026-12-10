@@ -11,8 +11,9 @@ QA workflow using the /compare command in .claude/commands/compare.md to compare
 
 ## Browser & preview links
 
-- Never use WebFetch for builder preview or live page URLs (GHL/LeadConnector,
-  ClickFunnels, HubSpot, Unbounce, Kajabi). Always open them in the Playwright browser
+- Never use WebFetch for builder preview or live page URLs from any builder
+  (GHL/LeadConnector, ClickFunnels, HubSpot, Unbounce, Kajabi, Elementor, Webflow, Wix,
+  Squarespace, Shopify, Framer, etc.). Always open them in the Playwright browser
   (Playwright MCP server `playwright`).
 - Use a persistent browser profile so the user's logins are kept between sessions
   (Playwright MCP's default; never run it with `--isolated`).

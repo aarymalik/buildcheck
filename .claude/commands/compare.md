@@ -1,21 +1,24 @@
 ---
-description: Compare an HTML mockup with a builder preview and give paste-ready code for what can't be built in the builder
-argument-hint: <mockup.html> <preview-url> <builder: ghl|clickfunnels|hubspot|unbounce|kajabi|other> [notes]
+description: Compare an HTML mockup with a page built in any builder (or hand-coded) and give paste-ready code for what can't be built in the builder
+argument-hint: <mockup.html> <preview-or-live-url> <builder: any name, e.g. ghl, elementor, webflow, wix, or "code"> [notes]
 ---
 
 # /compare — Mockup vs builder preview
 
 Arguments: $ARGUMENTS
 
-Expected: `<mockup file path> <preview URL> <builder> [optional notes]`.
-If the mockup path, preview URL or builder is missing, ask for it before doing anything else.
+Expected: `<mockup file path> <preview or live URL> <builder> [optional notes]`.
+The builder can be any page builder or CMS, or "code" for a hand-coded page. If the builder
+isn't named, detect it from the page (generator meta tag, script/CSS URLs, class/ID patterns)
+and confirm it with me.
+If the mockup path or URL is missing, ask for it before doing anything else.
 If the user just says "recheck" later in this conversation, re-run the comparison on the same
 mockup and preview (see "Recheck" below).
 
 ## 1. Open both pages in a real browser
 - Use the Playwright browser for both. Never use WebFetch for the preview.
 - Mockup: open the local HTML file (file:// absolute path).
-- Preview: open the URL. If a login page, captcha or "access denied" page appears, stop and ask
+- Preview: open the URL (builder preview, hidden test URL, or published page). If a login page, captcha or "access denied" page appears, stop and ask
   me to log in or solve it in the browser window, then continue.
 - For each page, before capturing anything:
   1. wait for the page to finish loading,
@@ -69,22 +72,45 @@ For every issue, choose one:
   @media (or @supports) block and keep it there, using the mockup's breakpoint. Never apply a
   mobile-only or desktop-only rule at every width. Check the computed value at each width
   before using it.
-- Selectors (important): target the builder's own element IDs and classes. Never invent custom
-  classes for me to add in the builder. Read the IDs from the preview DOM in the Playwright browser.
+- Selectors (important): target the builder's own element hooks. Never invent custom classes
+  for me to add in the builder. Find the hooks in the preview DOM in the Playwright browser:
+  - Look at the element and its wrappers for per-element IDs, data attributes (data-id,
+    data-block-id, …) and builder-generated classes.
+  - Check they're stable: reload the page and confirm they don't change. Hashed or random
+    classes that change on rebuild (CSS-in-JS, e.g. .css-1x2y3z, .sc-…) are not hooks.
+  - Say in the report whether deleting, duplicating or moving the element changes its hook
+    (if you don't know for this builder, mark it "(check)").
   In order of preference:
-  1. the element's builder ID (GHL: #heading-…, #sub-heading-…, #paragraph-…, #form-…,
-     #image-…, #button-…, #row-…, #col-…, #section-…), then the tag inside it
-     (e.g. #heading-QIZnjiq9Kd h1),
-  2. the builder's fixed structural IDs/classes inside that element (GHL forms: #_builder-form,
-     .form-field-wrapper, .form-builder--btn-submit, .button-text),
+  1. the element's own builder ID or data attribute, then the tag inside it
+     (e.g. GHL: #heading-AbC123xyz h1),
+  2. the builder's fixed structural IDs/classes inside that element (e.g. GHL forms:
+     #_builder-form, .form-field-wrapper, .form-builder--btn-submit),
   3. formatting I've already applied in the editor (e.g. bold text as a highlight hook:
-     #paragraph-… strong). Scope it by ID so other bold text (author names) isn't affected.
+     #paragraph-… strong). Scope it by the element's hook so other bold text isn't affected,
+  4. if the element has no stable hook, give me an editor step to set one in the builder's own
+     field ("CSS ID", "HTML ID", "Custom attributes", "Advanced › CSS classes"), and say
+     exactly where that field is (check). Only fall back to a class if the builder has no
+     ID/attribute field, and say why.
   If a heading's tag might change (H2 ↔ H3), cover both: #sub-heading-… h2, #sub-heading-… h3.
+  Typical hooks (always confirm in the DOM; mark unconfirmed ones "(check)"):
+  - GHL / LeadConnector (confirmed): #section-…, #row-…, #col-…, #heading-…, #sub-heading-…,
+    #paragraph-…, #image-…, #button-… (the clickable element is #button-…_btn), #form-…
+  - WordPress + Elementor: .elementor-element-<id> / [data-id="<id>"]
+  - Unbounce: #lp-pom-…
+  - HubSpot: #hs_cos_wrapper_<module>, .row-number-<n>
+  - Wix: #comp-…
+  - Squarespace: [data-block-id="…"], [data-section-id="…"]
+  - Shopify: #shopify-section-…
+  - Webflow / Framer: class names set by the designer, or IDs/attributes set in the element
+    settings; generated .framer-… classes may change on publish (check)
+  - Hand-coded ("code"): the page's own IDs/classes; editing the source is the fix, so give a
+    patch for the source file instead of override CSS where that's simpler.
   Builder rules often use IDs and !important, so match or beat their specificity and check the
-  computed style in the browser after injecting the CSS. Note in the report that deleting or
-  duplicating an element changes its ID.
+  computed style in the browser after injecting the CSS.
 - Scope all CSS so it can't affect other parts of the page. Put viewport-specific fixes in
-  @media blocks (tablet max-width: 1024px, mobile max-width: 767px).
+  @media blocks. Use the mockup's breakpoints, and check the builder's own breakpoints (from its
+  stylesheets' @media rules) so a fix doesn't fight a builder rule at the edge. If they differ,
+  say which you used. (GHL: tablet max-width 1024px, mobile max-width 767px.)
 - Custom HTML sections must be self-contained: one wrapper with a unique id or class inside the
   code itself, CSS scoped to it,
   JS wrapped in an IIFE with no globals, no external libraries unless needed (say which and why).
@@ -93,18 +119,37 @@ For every issue, choose one:
 - Group all CSS fixes into ONE combined CSS block at the end.
 
 ## 6. Where to paste (builder notes)
-Tell me where each piece goes for the builder I named. Use these as a starting point and say so
-if you're unsure about the current builder UI:
+Tell me where each piece goes (page CSS, head/footer code, an HTML/JS block in place) for the
+builder I named. Builder UIs change, so mark anything you haven't confirmed "(check)".
+Starting points:
 - GHL / LeadConnector: page or funnel step custom CSS in page settings; HTML/JS via a Custom
   JS/HTML element where the section should appear; site-wide code in header/footer tracking
-  code. Element IDs (#heading-…, #paragraph-…) stay the same when the page is republished.
+  code. Element IDs stay the same when the page is republished.
 - ClickFunnels: page custom CSS and head/body tracking code in page settings; HTML via a custom
   HTML/JS element.
 - HubSpot: custom CSS in the page's head HTML or theme stylesheet; HTML via rich text source
   code or a custom module.
 - Unbounce: page Stylesheets and Javascripts panels; HTML via a Custom HTML element.
 - Kajabi: custom CSS in theme/page settings; HTML via a Custom Code section or block.
-- Other: ask me where custom CSS, head code and HTML can go.
+- WordPress + Elementor: Page/Site Settings › Custom CSS (Pro) or Appearance › Customize ›
+  Additional CSS; per-element CSS ID under Advanced; HTML via the HTML widget.
+- Webflow: page or site settings › Custom code (head/before </body>); HTML via an Embed element;
+  IDs and custom attributes in the element settings panel.
+- Wix: Custom code in site settings (head/body); HTML via Embed HTML (an iframe, so page CSS
+  won't reach it); CSS overrides only with Wix Studio's CSS editor.
+- Squarespace: Custom CSS in the Design/Website panel; Code Injection for head/footer; HTML
+  via a Code block.
+- Shopify: theme editor custom CSS (section or theme settings) or the theme's CSS asset;
+  HTML via a Custom Liquid section.
+- Framer: page or site settings › Custom Code; HTML via an Embed component.
+- Leadpages, Systeme.io, Kartra, Instapage, Carrd and others: look for page settings custom
+  CSS/tracking code and an HTML/embed element (check).
+- Hand-coded: give a patch for the source files.
+- If the builder isn't listed or you're unsure, ask me where custom CSS, head code and HTML
+  can go. If the builder only allows HTML in an iframe, say that CSS for the rest of the page
+  can't go there.
+After a page closes, add any builder quirks you found to docs/TROUBLESHOOTING.md under that
+builder's name, so the next page in that builder starts from them.
 
 ## 7. Report format
 Reply in this order and keep it scannable:

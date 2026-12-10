@@ -1,7 +1,9 @@
 # Buildcheck
 
-A QA workflow for landing pages that are designed as HTML mockups and then built in a page
-builder such as GoHighLevel, ClickFunnels, HubSpot, Unbounce or Kajabi.
+A QA workflow for landing pages that are designed as HTML mockups and then built in any page
+builder (GoHighLevel, ClickFunnels, HubSpot, Unbounce, Kajabi, WordPress/Elementor, Webflow, Wix,
+Squarespace, Shopify, Framer and others) or hand-coded. For each builder it finds that builder's
+own stable element IDs in the page, so fixes target them rather than new classes.
 
 It runs inside [Claude Code](https://claude.com/claude-code) as the `/compare` command. Claude
 opens the mockup and the builder preview in a real browser, compares them section by section

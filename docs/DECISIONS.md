@@ -1,0 +1,46 @@
+# Decisions
+
+Non-obvious technical decisions, newest last.
+
+## 2026-11-20 — Playwright MCP instead of WebFetch for builder preview links
+
+**Decision:** Open builder preview and live page URLs (GHL/LeadConnector, ClickFunnels,
+HubSpot, Unbounce, Kajabi) in a real browser through the Playwright MCP server
+(`npx @playwright/mcp@latest`, local scope) with a persistent profile. Don't use WebFetch
+for these URLs.
+
+**Why:**
+- WebFetch makes a plain HTTP request with no browser and no cookies. GHL preview links
+  answered it with `403 Forbidden`.
+- These pages are rendered client-side by JavaScript, so even a successful raw fetch
+  would miss most of the content, the fonts and the lazy-loaded images.
+- A persistent profile keeps the user's builder logins between sessions, so they log in
+  once instead of every time.
+- Playwright can resize the viewport (1440 / 1024 / 390), take screenshots and read
+  computed styles, which page checks need.
+
+## 2026-11-20 — Dropped the Slack bot; project is now the /compare QA workflow
+
+**Decision:** Stop building the Slack bot and delete `PROJECT_BRIEF.md`. The project is now
+a QA workflow built around the `/compare` command in `.claude/commands/compare.md`. It
+compares HTML mockups (in `mockups/`) with builder previews and saves each round under
+`qa/<page-name>/round-<n>/`.
+
+**Why:** The user decided not to build the Slack bot. The /compare workflow needs no
+application code, only the command file, the Playwright browser and folders for inputs
+and results. The setup docs planned for the bot (ARCHITECTURE.md, PROGRESS.md, README.md,
+.env.example, slack-app-manifest.yml) were never created, so nothing else needed removing.
+
+## 2026-12-10 — /compare: measure popups, keep media queries, full re-compare on recheck
+
+**Decision:** Three rules were added to `.claude/commands/compare.md`:
+- popups and modals count as sections, and are measured at every width;
+- mockup CSS is lifted together with its @media context;
+- "recheck" re-measures everything against the mockup, including popups.
+
+**Why:** On one GHL page, a pricing popup's width and font sizes were
+wrong for 5 rounds. Three things caused it:
+- the popup was only compared visually, at desktop;
+- a mobile-only rule (`.np b{font-size:17px}` inside `@media (max-width:480px)`) was
+  applied at every width;
+- rechecks only confirmed earlier fixes instead of comparing again.

@@ -1,0 +1,145 @@
+---
+description: Compare an HTML mockup with a builder preview and give paste-ready code for what can't be built in the builder
+argument-hint: <mockup.html> <preview-url> <builder: ghl|clickfunnels|hubspot|unbounce|kajabi|other> [notes]
+---
+
+# /compare — Mockup vs builder preview
+
+Arguments: $ARGUMENTS
+
+Expected: `<mockup file path> <preview URL> <builder> [optional notes]`.
+If the mockup path, preview URL or builder is missing, ask for it before doing anything else.
+If the user just says "recheck" later in this conversation, re-run the comparison on the same
+mockup and preview (see "Recheck" below).
+
+## 1. Open both pages in a real browser
+- Use the Playwright browser for both. Never use WebFetch for the preview.
+- Mockup: open the local HTML file (file:// absolute path).
+- Preview: open the URL. If a login page, captcha or "access denied" page appears, stop and ask
+  me to log in or solve it in the browser window, then continue.
+- For each page, before capturing anything:
+  1. wait for the page to finish loading,
+  2. wait for document.fonts.ready,
+  3. scroll slowly to the bottom to trigger lazy-loaded images, then back to the top,
+  4. close or hide popups, chat widgets and cookie banners,
+  5. disable animations/transitions (inject *{animation:none!important;transition:none!important}).
+- Capture at desktop 1440, tablet 1024 and mobile 390 unless the notes say otherwise.
+  Take full-page screenshots and save them to qa/<page-name>/round-<n>/.
+
+## 2. Check fonts first
+- List the font families the mockup uses (computed font-family on visible text).
+- On the preview, check the same fonts are actually loaded (document.fonts.check and computed
+  styles), not a fallback.
+- If a font is missing on the preview, report it as ONE critical issue at the top, with the fix
+  (Google Fonts/Adobe embed or @font-face and where to paste it in this builder). Then continue,
+  but note that text sizes/wrapping can't be judged reliably until it's fixed.
+
+## 3. Compare section by section
+Never compare the whole page as one image; the heights will differ.
+1. Map sections: split both pages into sections (by <section>/major wrappers and headings) and
+   match them using heading text, content and order. Note sections missing on the preview, or extra.
+2. Compare matched sections visually (screenshot crops side by side) at each width.
+3. Compare exact styles for matching elements (match by text content and position): font family,
+   size, weight, line height, letter spacing, colour, background, padding, margin, gap,
+   width/max-width, border, radius, shadow, alignment, and layout (flex/grid direction, columns,
+   wrapping). Tolerances: ±1px font size, ±2px spacing, near-identical colours count as a match.
+4. Check content: missing or different text, images, icons, links/buttons, form fields.
+5. Check behaviour the mockup has (sliders, tabs, accordions, hover states, sticky header,
+   countdowns, video embeds) and whether the preview has it.
+6. Popups and modals are sections too. Find every popup in the mockup (overlays, dialogs,
+   elements opened by buttons) and open each one on both pages, by clicking the button that
+   opens it; builder popups often aren't in the DOM until then. For each popup, at every width:
+   take screenshots, run the same measured style comparison as step 3 (width, padding, font
+   sizes, weights, line heights, spacing), check its content, and check what each of its
+   buttons does (opens, closes, scrolls, submits). A visual check alone is not enough.
+Respect anything in the notes, e.g. "ignore footer", "only mobile", "gap in hero is intentional",
+"give whole pricing section as code".
+
+## 4. Decide how each difference should be fixed
+For every issue, choose one:
+- Builder setting: fixable with the builder's normal controls. Say exactly which element and
+  which setting/value. Prefer this whenever possible.
+- Custom CSS: the element exists but the builder can't style it this way.
+- Custom HTML/CSS (+JS): can't be built in the builder at all, or the notes ask for it as code.
+
+## 5. Write the code
+- Lift from the mockup: take the relevant HTML/CSS/JS from the mockup file and adapt it, rather
+  than writing new code from scratch.
+- Keep each mockup rule's context. When extracting a rule, check whether it sits inside an
+  @media (or @supports) block and keep it there, using the mockup's breakpoint. Never apply a
+  mobile-only or desktop-only rule at every width. Check the computed value at each width
+  before using it.
+- Selectors (important): target the builder's own element IDs and classes. Never invent custom
+  classes for me to add in the builder. Read the IDs from the preview DOM in the Playwright browser.
+  In order of preference:
+  1. the element's builder ID (GHL: #heading-…, #sub-heading-…, #paragraph-…, #form-…,
+     #image-…, #button-…, #row-…, #col-…, #section-…), then the tag inside it
+     (e.g. #heading-QIZnjiq9Kd h1),
+  2. the builder's fixed structural IDs/classes inside that element (GHL forms: #_builder-form,
+     .form-field-wrapper, .form-builder--btn-submit, .button-text),
+  3. formatting I've already applied in the editor (e.g. bold text as a highlight hook:
+     #paragraph-… strong). Scope it by ID so other bold text (author names) isn't affected.
+  If a heading's tag might change (H2 ↔ H3), cover both: #sub-heading-… h2, #sub-heading-… h3.
+  Builder rules often use IDs and !important, so match or beat their specificity and check the
+  computed style in the browser after injecting the CSS. Note in the report that deleting or
+  duplicating an element changes its ID.
+- Scope all CSS so it can't affect other parts of the page. Put viewport-specific fixes in
+  @media blocks (tablet max-width: 1024px, mobile max-width: 767px).
+- Custom HTML sections must be self-contained: one wrapper with a unique id or class inside the
+  code itself, CSS scoped to it,
+  JS wrapped in an IIFE with no globals, no external libraries unless needed (say which and why).
+- Fonts and images: use the same font names as the mockup; for images, say which file from the
+  mockup to upload to the builder's media library and where its URL goes.
+- Group all CSS fixes into ONE combined CSS block at the end.
+
+## 6. Where to paste (builder notes)
+Tell me where each piece goes for the builder I named. Use these as a starting point and say so
+if you're unsure about the current builder UI:
+- GHL / LeadConnector: page or funnel step custom CSS in page settings; HTML/JS via a Custom
+  JS/HTML element where the section should appear; site-wide code in header/footer tracking
+  code. Element IDs (#heading-…, #paragraph-…) stay the same when the page is republished.
+- ClickFunnels: page custom CSS and head/body tracking code in page settings; HTML via a custom
+  HTML/JS element.
+- HubSpot: custom CSS in the page's head HTML or theme stylesheet; HTML via rich text source
+  code or a custom module.
+- Unbounce: page Stylesheets and Javascripts panels; HTML via a Custom HTML element.
+- Kajabi: custom CSS in theme/page settings; HTML via a Custom Code section or block.
+- Other: ask me where custom CSS, head code and HTML can go.
+
+## 7. Report format
+Reply in this order and keep it scannable:
+- Heading: "Compare: <page> — <builder> — round <n>"
+- Summary line: X critical, Y major, Z minor · fonts OK / font issue · widths checked
+- Sections "Critical", "Major", "Minor": numbered issues, each as
+  "[Section › element] what's wrong (desktop/tablet/mobile)" + "Fix: builder setting | custom CSS | custom code"
+- "✅ Matching": short list of sections that already match
+- "Code to paste": combined CSS block → where to paste; custom HTML/JS blocks, one per section
+  → where to paste; builder IDs used (element → ID); any editor steps needed (e.g. "make this
+  phrase bold")
+Number issues so I can refer to them ("ignore 4", "redo 2 as CSS only").
+Be honest about confidence; mark anything uncertain with "(check)".
+
+## 8. Save the round
+Save the report to qa/<page-name>/round-<n>/report.md next to the screenshots.
+
+## Recheck
+When I say "recheck":
+1. Re-open the preview (section 1) and re-run sections 2–5 in full against the mockup,
+   including every popup (section 3, step 6) at every width. Don't only confirm that the
+   previous fixes are live: re-measure everything, because the earlier round may have missed
+   something or a fix may have changed something else.
+2. Compare against the previous round's report and list: ✅ Fixed, ⏳ Still open (refer to the
+   old number, don't repeat code unless it changed), 🆕 New, 🙈 Ignored.
+3. Only give code for new issues or ones whose fix needs to change.
+4. Save as the next round.
+
+## Close
+When I say the page is done ("close", "we can close this"):
+1. Mark the last round's report as closed (date and final status).
+2. Log anything worth keeping in docs/ before anything is deleted: builder quirks and their
+   fixes in docs/TROUBLESHOOTING.md, decisions in docs/DECISIONS.md. Keep client names, preview
+   links and IDs out of docs/.
+3. Ask me whether to delete this page's QA folder, qa/<page-name>/ (all rounds: reports,
+   screenshots, CSS/JS files). Show its size and number of rounds, and suggest copying out any
+   code I still need first. Only delete after I say yes; otherwise keep it.
+4. Either way, qa/ is listed in .gitignore, so QA files never go to GitHub.

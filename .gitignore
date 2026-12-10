@@ -1,0 +1,10 @@
+# QA rounds hold client screenshots, preview links and code: never commit them
+qa/*
+!qa/.gitkeep
+
+# Playwright browser logs and snapshots
+.playwright-mcp/
+
+# Local Claude settings and OS files
+.claude/settings.local.json
+.DS_Store

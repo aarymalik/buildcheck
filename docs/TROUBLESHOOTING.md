@@ -100,3 +100,35 @@ click (and on `hashchange`); scroll positions are unaffected.
 **Focus a form after a scroll link.** Focusing immediately interrupts the smooth scroll.
 Wait until `scrollY` stops changing, then call `focus({preventScroll:true})` on the first
 field. On phones this opens the keyboard.
+
+## GHL quirks found during a page QA (2026-12-14, sales page)
+
+**Countdown timer is three stacked boxes with labels.** The minute timer renders
+`.time-grid-3 > .timer-box > .count + .label` as a grid. For compact inline boxes ("00h 46m 31s"):
+make `.time-grid-3` flex, hide `.label`, and add the unit with `.timer-box:nth-of-type(n) .count::after`.
+GHL doesn't zero-pad the hours ("0h"). To put text and timer on one line, make the column's
+`.inner` a flex row.
+
+**Text links can't open popups.** A paragraph link to `#popup` just navigates (and opens a
+new tab if "open in new tab" is on). Use a footer script that, on click, calls `.click()` on a
+button that opens the popup.
+
+**Order form styling.** The order form uses `.order-form__label`, `.order-form__input`,
+`.order-form__cta` (with a cart icon `.order-form__cta-icon`) and `.order-form__footer`. Its
+colours come from CSS variables on `.order-form__surface` (`--of-accent` etc.). Override these with the
+form ID. Labels of required fields get " *" as a text node, so CSS can't remove it.
+
+**A thin bar at the top of a rounded popup.** A 5px `::before` with `border-radius:20px 20px 0 0`
+pinches at the ends. Instead, draw it as the popup's top background
+(`background: linear-gradient(...) top / 100% 5px no-repeat, #fff`) so the popup's own radius clips it.
+
+**Popup overlay.** Each popup sits in its own `#overlay` element (the ID repeats across popups).
+Target one with `#overlay:has(#hl_main_popup-…)`.
+
+**Mixed formatting in one paragraph.** The editor puts unformatted text as bare text nodes
+next to spans, so a symbol can end up in the wrong item (e.g. an icon typed after the
+previous item). Making the `p` flex spaces the items, but check which node each symbol is in.
+
+**Anchor links land under a sticky bar.** Set `scroll-margin-top` on the target row IDs
+to match the mockup's offset. Also check every anchor's target and new-tab setting: the editor
+lets same-page links open in a new tab.

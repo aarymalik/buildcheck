@@ -57,3 +57,13 @@ until confirmed on a real page. Breakpoints come from the mockup, checked agains
 
 **Why:** The user wants the workflow to work on any page in any builder. The earlier rules were
 written around GHL element IDs and five builders.
+
+## 2026-12-14 — /compare checks every link's target
+
+**Decision:** Step 3.7 was added to `.claude/commands/compare.md`. Every link and button is listed with
+its href/action and target and compared with the mockup's. Each anchor link is clicked to confirm
+it reaches the right section and lands at the same offset. External links are checked for the same URL and
+new-tab setting, and same-page links must not open in a new tab. The link table goes in the report.
+
+**Why:** On one page, all the nav links pointed to the wrong sections, and two rounds didn't flag
+it. The compare only checked that links existed and matched in text and style, not where they went.

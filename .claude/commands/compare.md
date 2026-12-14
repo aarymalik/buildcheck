@@ -55,6 +55,14 @@ Never compare the whole page as one image; the heights will differ.
    take screenshots, run the same measured style comparison as step 3 (width, padding, font
    sizes, weights, line heights, spacing), check its content, and check what each of its
    buttons does (opens, closes, scrolls, submits). A visual check alone is not enough.
+7. Links are checked one by one, not just for being present. List every link and button on
+   both pages with its href/action and target, and compare each with the mockup's:
+   - anchor links: click each one and confirm it scrolls to the same section as in the mockup,
+     and where that section's heading lands (compare the distance from the top, allowing for
+     sticky bars);
+   - external links: same URL (ignore tracking parameters) and same new-tab setting;
+   - same-page links must not open in a new tab.
+   Put the link table in the report.
 Respect anything in the notes, e.g. "ignore footer", "only mobile", "gap in hero is intentional",
 "give whole pricing section as code".
 

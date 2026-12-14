@@ -51,3 +51,52 @@ mean computed styles change gradually; wait about 400ms before reading.
 
 **"Page won't scroll" only in the user's normal browser.** It works in incognito, so the
 cause is an extension or saved site data, not the page.
+
+**Setting `checked = true` on a GHL form checkbox isn't submitted.** GHL forms keep their
+own state, so set the box with a real `.click()` instead. To pre-tick a box in a popup,
+use a MutationObserver: the popup form is added late. Tick each box only once, so a
+visitor who unticks it isn't overridden. Target it by popup ID plus the field's `name`
+(the custom field ID). Same-plan buttons can share one popup.
+
+**Testing a form submit without creating a contact.** Route all POST requests in Playwright
+and abort them. The aborted request to `backend.leadconnectorhq.com/forms/submit` still
+shows the JSON payload, so you can confirm which values would be sent.
+
+## GHL quirks found during a page QA (2026-12-14)
+
+**Phone picker changes the input's class.** Turning on the country picker swaps the phone
+field's `.form-control` for `.countryphone` and wraps it in `.iti`, so form CSS stops applying
+to it. Add `.countryphone` next to `.form-control` in the selectors, set `.iti{width:100%}`,
+and give the input enough left padding for the flag (about 58px). On mobile the country list
+(`.iti__country-list`) can be clipped by the card; open it upwards and give it a width in
+`vw`, because `100%` resolves to the 56px flag container.
+
+**Asterisks in required placeholders.** GHL adds "*" to the placeholder of every required
+field, with no setting to turn it off. Remove it with a small footer script that strips the
+trailing "*" and re-runs on placeholder changes (MutationObserver), because GHL resets it.
+
+**Custom width on a column's inner wrapper is ignored.** GHL sets
+`.c-column > .inner{width:100% !important}`. To change it (e.g. `max-content` for a
+marquee row), use the column ID with `!important`: `#col-… > .inner{width:max-content !important}`.
+A marquee whose row is 100% wide runs far slower than intended, because the animation
+distance is a percentage of that width.
+
+**Popup can't be centred with `inset:0; margin:auto`.** GHL's `#hl_main_popup-….popup-body`
+rule sets `left:50%`, `transform:translate(-50%,0)` and `bottom:auto` with `!important`.
+Use `body #hl_main_popup-….popup-body` with a calculated `top`/`left`, `transform:none` and
+`margin:0`. Removing the transform also matters because a transformed parent turns
+`position:fixed` children (e.g. a restyled close button) into ones fixed to the popup.
+
+**Closed popups stay in the DOM.** Closing only hides the overlay (`display:none`), so an
+embedded video keeps playing. With Vimeo, send postMessage `play` when the popup becomes
+visible and `pause` when it hides (watch its size with a MutationObserver). This works
+without `api=1` in the embed URL. Remove `loading="lazy"` from the iframe so the player is
+ready on first open. Overlay click and Escape don't close GHL popups; only the × does.
+
+**Scroll links add `#row-…` to the URL.** Anchor links and buttons that scroll to an
+element leave its ID in the address bar. Remove it with `history.replaceState` after the
+click (and on `hashchange`); scroll positions are unaffected.
+
+**Focus a form after a scroll link.** Focusing immediately interrupts the smooth scroll.
+Wait until `scrollY` stops changing, then call `focus({preventScroll:true})` on the first
+field. On phones this opens the keyboard.

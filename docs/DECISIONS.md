@@ -67,3 +67,13 @@ new-tab setting, and same-page links must not open in a new tab. The link table 
 
 **Why:** On one page, all the nav links pointed to the wrong sections, and two rounds didn't flag
 it. The compare only checked that links existed and matched in text and style, not where they went.
+
+## 2026-12-17 — Separate countdown per page instead of a custom timer
+
+**Decision:** When two GHL pages on one domain each have a countdown, keep GHL's minute timer and add a
+small head script that gives each page its own start time (stored per URL path) and writes it into
+GHL's shared start-time cookie before the timer starts.
+
+**Why:** GHL's timers share one start time, so opening one page restarted the others. Feeding GHL
+its start time keeps its styling, expiry and expire action. Rebuilding the timer in custom code would
+duplicate all of that.

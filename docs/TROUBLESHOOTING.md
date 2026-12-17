@@ -132,3 +132,24 @@ previous item). Making the `p` flex spaces the items, but check which node each 
 **Anchor links land under a sticky bar.** Set `scroll-margin-top` on the target row IDs
 to match the mockup's offset. Also check every anchor's target and new-tab setting: the editor
 lets same-page links open in a new tab.
+
+## GHL quirks found while duplicating a page (2026-12-17, sales page)
+
+**Duplicating a page gives its elements new IDs.** Sections, rows, columns, text and buttons get
+new IDs. Popups and the order form keep theirs. GHL updates the IDs in the page's custom CSS
+automatically, but not in scripts: change every ID in the scripts by hand. Rules for elements you
+delete afterwards stay in the CSS and do nothing. After duplicating, check each ID in the
+custom code exists on the new page, and recheck links (one nav link pointed to the wrong row
+after duplicating).
+
+**Countdown timers on one domain share one start time.** Every minute timer counts from one
+cookie, `hl_timer_arrival`. Each timer also sets its own `hl_timer_<id>` flag. On a visitor's
+first view of a timer they haven't seen, GHL sets `hl_timer_arrival` to now, which restarts
+the timers on every other page of that domain. Fix: a head script on each page that keeps a
+start time per page (localStorage, keyed by URL path) and writes it into `hl_timer_arrival`
+before the timer starts. GHL's own timer, styling and expire action keep working. Skip
+iframes (`window.top !== window`). GHL renders head code inside a div, but it still runs before the timer.
+
+**Timer revisit settings.** "Auto Reset Timer" restarts the countdown on every visit; use
+"Auto Expire For X Days" to keep it running across reloads. An expire action of "Redirect To URL"
+with `#` does nothing.

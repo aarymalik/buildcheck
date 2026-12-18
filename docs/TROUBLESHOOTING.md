@@ -153,3 +153,18 @@ iframes (`window.top !== window`). GHL renders head code inside a div, but it st
 **Timer revisit settings.** "Auto Reset Timer" restarts the countdown on every visit; use
 "Auto Expire For X Days" to keep it running across reloads. An expire action of "Redirect To URL"
 with `#` does nothing.
+
+## GHL quirks found during a popup edit and CSS cleanup (2026-12-18)
+
+**Deleting text can change a paragraph's markup.** After part of a formatted paragraph was deleted in
+the editor, a separate price span ended up inside the bold text next to it, and inline styles
+(float, colour) were dropped. CSS using `p > span:first-child` stopped matching. Use a descendant
+selector (`p span:first-child`), set colours in the CSS, and recheck after any text edit.
+
+**Some popups aren't in the DOM until opened.** An ID missing from the page doesn't prove its CSS is
+unused. Open the popup, or search the page's HTML outside `<style>` for the ID, before
+removing rules.
+
+**Checking a CSS cleanup.** GHL puts the page's custom CSS inside its own large `<style>` tag. Swap just
+that part for the new CSS in the browser, then compare before/after screenshots pixel by pixel
+at each width, with popups captured separately. Embedded video players can cause a few different pixels.

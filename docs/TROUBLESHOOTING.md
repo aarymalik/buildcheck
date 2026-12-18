@@ -169,3 +169,21 @@ removing rules.
 **Checking a CSS cleanup.** GHL puts the page's custom CSS inside its own large `<style>` tag. Swap just
 that part for the new CSS in the browser, then compare before/after screenshots pixel by pixel
 at each width, with popups captured separately. Embedded video players can cause a few different pixels.
+
+## GHL quirks found during a page QA (2026-12-18, video page)
+
+**Text scales but its line height doesn't.** GHL line heights can come out as fixed px, so a `clamp()`
+font size on tablet leaves tall lines. Set a unitless `line-height` (and `letter-spacing` in em) with it.
+
+**Anchor to a paragraph that has a top margin on its inner element.** The margin counts as part of
+the paragraph, so the link stops too high above the text. Set `scroll-margin-top` to the wanted
+offset minus that margin (it can be negative), at each breakpoint where the margin changes.
+
+**Paragraph `::before` has a hidden 5px right margin.** GHL styles `p:first-child:before`. When using
+`p::before` for a divider line, set `margin-right:0` or the gaps are uneven.
+
+**The native video element has no iframe at first.** It shows a poster and loads the player on
+click, so click it before checking the video ID.
+
+**Links styled as pills in one paragraph.** The editor can leave a `<strong> </strong>` between two
+links; in a flex `p` it becomes an extra item and doubles the gap. Hide it with `p > strong{display:none}`.

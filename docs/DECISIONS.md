@@ -77,3 +77,11 @@ GHL's shared start-time cookie before the timer starts.
 **Why:** GHL's timers share one start time, so opening one page restarted the others. Feeding GHL
 its start time keeps its styling, expiry and expire action. Rebuilding the timer in custom code would
 duplicate all of that.
+
+## 2026-12-18 — Clean-URL script is standard on pages with scroll links
+
+**Decision:** When a page has links that scroll to a section and leave the section's ID in the URL,
+`/compare` always includes the script from `snippets/ghl-clean-url.html` in round 1. The script matches
+GHL's ID patterns, so it needs no editing per page. Other hashes (e.g. `#popup`) are left alone.
+
+**Why:** The user wants clean URLs on every page and shouldn't have to ask each time.

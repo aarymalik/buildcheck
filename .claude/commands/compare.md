@@ -63,6 +63,9 @@ Never compare the whole page as one image; the heights will differ.
    - external links: same URL (ignore tracking parameters) and same new-tab setting;
    - same-page links must not open in a new tab.
    Put the link table in the report.
+   If any link or button scrolls to a section, also check whether the click leaves the
+   section's ID in the address bar (e.g. `#row-…`). If it does, always include the clean-URL
+   script in "Code to paste" in round 1, without being asked (see section 5).
 Respect anything in the notes, e.g. "ignore footer", "only mobile", "gap in hero is intentional",
 "give whole pricing section as code".
 
@@ -122,6 +125,11 @@ For every issue, choose one:
 - Custom HTML sections must be self-contained: one wrapper with a unique id or class inside the
   code itself, CSS scoped to it,
   JS wrapped in an IIFE with no globals, no external libraries unless needed (say which and why).
+- Clean-URL script (standard for every page with scroll links): use
+  `snippets/ghl-clean-url.html` for GHL; it needs no IDs edited. Paste it in the page's footer
+  tracking code. For other builders, change the ID pattern in it to match that builder's
+  anchors. Skip it if the page already has one, and test on the preview: the URL stays clean,
+  and each link still lands in the same place, including when clicked twice.
 - Fonts and images: use the same font names as the mockup; for images, say which file from the
   mockup to upload to the builder's media library and where its URL goes.
 - Group all CSS fixes into ONE combined CSS block at the end.

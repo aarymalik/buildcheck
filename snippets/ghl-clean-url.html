@@ -1,0 +1,20 @@
+<script>
+/* Keep the URL clean: links that scroll to a section no longer leave #row-…, #paragraph-… etc. in the address */
+(function () {
+  if (window.cleanHashReady) return;
+  window.cleanHashReady = true;
+  var GHL_ID = /^#(section|row|col|heading|sub-heading|paragraph|image|button|video|custom-code|divider|form)-/;
+  function clean() {
+    if (GHL_ID.test(location.hash)) {
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+  }
+  function soon() { setTimeout(clean, 0); setTimeout(clean, 300); }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a[href*="#"], button')) soon();
+  });
+  window.addEventListener('hashchange', soon);
+  if (document.readyState === 'complete') setTimeout(clean, 1000);
+  else window.addEventListener('load', function () { setTimeout(clean, 1000); });
+})();
+</script>

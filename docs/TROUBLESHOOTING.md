@@ -96,6 +96,7 @@ ready on first open. Overlay click and Escape don't close GHL popups; only the Ã
 **Scroll links add `#row-â€¦` to the URL.** Anchor links and buttons that scroll to an
 element leave its ID in the address bar. Remove it with `history.replaceState` after the
 click (and on `hashchange`); scroll positions are unaffected.
+Ready-made script: `snippets/ghl-clean-url.html`.
 
 **Focus a form after a scroll link.** Focusing immediately interrupts the smooth scroll.
 Wait until `scrollY` stops changing, then call `focus({preventScroll:true})` on the first
